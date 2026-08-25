@@ -19,18 +19,22 @@ func initDb() *sql.DB {
 	pswd := os.Getenv("PSQL_PASS")
 	hmIP, _ := os.LookupEnv("HM_IP")
 	hmUs, _ := os.LookupEnv("HM_USER")
+
 	db, err := sql.Open("postgres",
 		fmt.Sprintf("postgres://%s:%s@%s:5439/database?sslmode=disable", hmUs, pswd, hmIP))
+
 	if err != nil {
-		log.Panicln(err)
+		log.Printf("Error opening psql connection: %v", err)
 	}
 	//defer db.Close()
 
 	err = db.Ping()
 	if err != nil {
-		log.Panicln(err)
+		log.Printf("Error pinging DB: %v", err)
 	}
+
 	fmt.Println("You connected to your database.")
+
 	return db
 }
 
@@ -50,11 +54,14 @@ func initDb() *sql.DB {
 func getPersons() []models.Person {
 	db := initDb()
 	//person := models.Person{}
+
 	rows, err := db.Query("select person_id, name, gender, status from persons")
 	if err != nil {
 		log.Panicln(err)
 	}
+
 	persons := make([]models.Person, 0)
+
 	for rows.Next() {
 		person := models.Person{}
 		err := rows.Scan(&person.Id, &person.Name, &person.Gender, &person.Status)
@@ -63,6 +70,7 @@ func getPersons() []models.Person {
 		}
 		persons = append(persons, person)
 	}
+
 	defer db.Close()
 
 	return persons
@@ -71,9 +79,13 @@ func getPersons() []models.Person {
 func personById(id int) models.Person {
 	db := initDb()
 	//person := models.Person{}
+
 	row := db.QueryRow("select person_id, name, gender, status from persons where person_id = $1", id)
+
 	person := models.Person{}
+
 	row.Scan(&person.Id, &person.Name, &person.Gender, &person.Status)
+
 	defer db.Close()
 
 	return person
@@ -86,7 +98,7 @@ func (p PersonsHandle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	persons := getPersons()
 	peBytes, err := json.Marshal(persons)
 	if err != nil {
-		log.Panicln(err)
+		log.Printf("Error marshalling the data: %v \n", err)
 	}
 	w.Write([]byte(peBytes))
 	//w.Write([]byte("user name is " + usName))
@@ -97,9 +109,13 @@ func (p PersonHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	//httpMethod := r.Method
 	pId := r.URL.Query().Get("id")
 	//id, _ := strconv.Atoi(path.Base(r.URL.Path))
+
 	atoi, _ := strconv.Atoi(pId)
+
 	person, _ := json.Marshal(personById(atoi))
+
 	log.Println("Getting person " + pId)
+
 	w.Write([]byte(person))
 }
 

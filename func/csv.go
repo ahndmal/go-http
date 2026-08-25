@@ -34,7 +34,7 @@ func main() {
 		line := []string{strconv.Itoa(post.Id), post.Content, post.Author}
 		err := writer.Write(line)
 		if err != nil {
-			log.Panicln(err)
+			log.Printf("Error writing the line to the file: %v", err)
 		}
 	}
 	writer.Flush()

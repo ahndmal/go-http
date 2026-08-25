@@ -1,8 +1,8 @@
 module go-http
 
-go 1.18
+go 1.26
 
 require (
-	github.com/gorilla/websocket v1.4.2 // indirect
-	github.com/lib/pq v1.10.4 // indirect
+	github.com/gorilla/websocket v1.5.3 // indirect
+	github.com/lib/pq v1.12.3 // indirect
 )
